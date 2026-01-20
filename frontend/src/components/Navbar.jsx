@@ -12,7 +12,7 @@ function Navbar() {
       {/* Brand Logo */}
       <div className="text-2xl font-bold text-[#3E4A3D] tracking-tight">
         <Link to="/home" className="hover:opacity-80 transition-opacity">
-          Crop<span className="italic font-serif font-medium">Compass</span>
+          Crop<span className="italic font-serif font-medium"> Compass</span>
         </Link>
       </div>
 

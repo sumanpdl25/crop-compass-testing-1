@@ -27,11 +27,12 @@ const ProductCard = ({ product, onAddToCart, onViewDetails }) => {
           {product.name || "Untitled Product"}
         </h3>
         <p className="font-bold text-base font-serif italic mb-5">
-          NPR {product.price || "0"}
+          रु {product.price || "0"}
         </p>
 
         {/* Action Buttons Row */}
         <div className="flex gap-2 w-full mt-auto">
+          {/* Info Button */}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -42,6 +43,7 @@ const ProductCard = ({ product, onAddToCart, onViewDetails }) => {
             <Info size={20} className="text-[#D9E9CF]" />
           </button>
 
+          {/* Cart Button (Now directs to cart via the handler) */}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -71,7 +73,6 @@ function Home() {
         const response = await axios.get(
           `/api/v1/buyer/allitems${selectedCategory ? `?category=${selectedCategory}` : ""}`
         );
-        // Ensure products is always an array
         setProducts(response.data.products || []);
       } catch (err) {
         console.error("API Fetch Error:", err);
@@ -82,6 +83,13 @@ function Home() {
     };
     fetchProducts();
   }, [selectedCategory]);
+
+  // Handler for adding to cart and redirecting
+  const handleAddToCart = (product) => {
+    // If you have a backend cart, you'd call axios.post here first
+    // For now, we direct the user to the cart page
+    navigate('/cart');
+  };
 
   const filteredProducts = products.filter((p) =>
     p.name?.toLowerCase().includes(search.toLowerCase())
@@ -98,7 +106,6 @@ function Home() {
       <Navbar />
 
       <main className="flex-grow pt-28 pb-20 px-6 flex justify-center">
-        {/* Main Box Area */}
         <div className="w-full max-w-[1300px] bg-[#B6CEB4] rounded-[3rem] p-8 md:p-12 shadow-2xl">
           
           {/* Search/Category Row */}
@@ -141,7 +148,7 @@ function Home() {
                     key={product._id}
                     product={product}
                     onViewDetails={(id) => navigate(`/productdetails/${id}`)}
-                    onAddToCart={(p) => console.log("Added to cart:", p.name)}
+                    onAddToCart={handleAddToCart} 
                   />
                 ))
               ) : (

@@ -4,7 +4,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import axios from "axios";
 import { itemsincart, noofitemsincart } from "../store/atom";
-import { useNavigate  } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 function Cart() {
   const navigate = useNavigate();
@@ -13,23 +13,19 @@ function Cart() {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch cart item details using their IDs
   useEffect(() => {
     const fetchCartItems = async () => {
       try {
         const quantityMap = {};
-        cartItemIds.forEach(id => {
+        cartItemIds.forEach((id) => {
           quantityMap[id] = (quantityMap[id] || 0) + 1;
         });
-
         const uniqueIds = [...new Set(cartItemIds)];
         const fetchedItems = [];
-
         for (const id of uniqueIds) {
           const res = await axios.get(`/api/v1/buyer/productdetails/${id}`);
           fetchedItems.push({ ...res.data.product, quantity: quantityMap[id] });
         }
-
         setCartItems(fetchedItems);
         setNoOfItemsInCart(cartItemIds.length);
       } catch (error) {
@@ -38,14 +34,8 @@ function Cart() {
         setLoading(false);
       }
     };
-
-    if (cartItemIds.length > 0) {
-      fetchCartItems();
-    } else {
-      setCartItems([]);
-      setLoading(false);
-      setNoOfItemsInCart(0);
-    }
+    if (cartItemIds.length > 0) fetchCartItems();
+    else { setCartItems([]); setLoading(false); setNoOfItemsInCart(0); }
   }, [cartItemIds, setNoOfItemsInCart]);
 
   const handleRemoveOne = (idToRemove) => {
@@ -63,122 +53,102 @@ function Cart() {
     setNoOfItemsInCart(0);
   };
 
-  const totalPrice = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
+  const totalPrice = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const handleOrder = async () => {
     try {
       const orderData = {
-        items: cartItems.map(item => ({
-          product: item._id,
-          quantity: item.quantity,
-          price: item.price,
-          
-        })),
+        items: cartItems.map((item) => ({ product: item._id, quantity: item.quantity, price: item.price })),
         totalAmount: totalPrice,
         paymentMethod: "Esewa",
       };
-
       const res = await axios.post("/api/v1/buyer/order", orderData);
-
       if (res.status === 201) {
         alert("Order placed successfully!");
         handleClearCart();
-        navigate('/payment', { state: { totalAmount: totalPrice } });
+        navigate("/payment", { state: { totalAmount: totalPrice } });
       }
-       else {
-        alert("Something went wrong. Please try again.");
-      }
-    } catch (error) {
-      console.error("Order failed:", error);
-      alert("Failed to place order. Try again later.");
-    }
+    } catch (error) { console.error("Order failed:", error); }
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen relative" style={{ background: "linear-gradient(135deg, #d9e9cf 0%, #b6ceb4 100%)", fontFamily: "'Cormorant Garamond', serif" }}>
       <Navbar />
 
-      <main
-        className="flex-grow bg-gray-900 bg-center"
-      
-      >
-        <div className="py-20 px-8">
-          <h1 className="text-3xl font-semibold text-center text-white mb-8">
-            Your Cart
-          </h1>
+      {/* Top Left Back Button */}
+      <div className="absolute top-24 left-8 z-10">
+        <button 
+          onClick={() => navigate('/home')} 
+          className="flex items-center gap-2 text-[#4F6D46] hover:opacity-70 transition-all font-bold italic text-lg"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Back
+        </button>
+      </div>
 
+      <main className="flex-grow">
+        <div className="pt-32 pb-20 px-8 flex flex-col items-center">
+          
           {loading ? (
-            <div className="text-white text-center">Loading cart...</div>
+            <div className="text-[#4F6D46] text-center text-xl italic animate-pulse">Gathering your items...</div>
           ) : cartItems.length > 0 ? (
-            <>
-              <ul className="bg-gray-800 bg-opacity-90 p-6 rounded-lg shadow-lg max-w-4xl mx-auto space-y-4">
-                {cartItems.map((item) => (
-                  <li key={item._id} className="flex justify-between items-center text-white">
-                    <div className="flex items-center">
-                      <img
-                        src={`http://localhost:4000/${item.image.replace(/\\/g, "/")}`}
-                        alt={item.name}
-                        className="w-12 h-12 rounded-md mr-4"
-                      />
-                      <div>
-                        <h2 className="text-lg font-semibold">{item.name}</h2>
-                        <p className="text-sm text-gray-400">
-                          Price: NPR. {item.price}
-                        </p>
+            <div className="max-w-5xl w-full">
+              <div className="bg-[#B6CEB4] rounded-2xl shadow-2xl overflow-hidden border border-[#D9E9CF]">
+                <div className="grid grid-cols-12 gap-4 px-10 py-5 bg-[#96A78D] bg-opacity-20 border-b border-[#D9E9CF] text-[#4F6D46] font-bold uppercase tracking-wider text-xs md:text-sm">
+                  <div className="col-span-6">Product</div>
+                  <div className="col-span-2 text-center">Quantity</div>
+                  <div className="col-span-2 text-center">Total Price</div>
+                  <div className="col-span-2 text-right pr-4">Actions</div>
+                </div>
+
+                <ul className="divide-y divide-[#D9E9CF]">
+                  {cartItems.map((item) => (
+                    <li key={item._id} className="grid grid-cols-12 gap-4 px-10 py-6 items-center">
+                      <div className="col-span-6 flex items-center">
+                        <div className="bg-[#B6CEB4] p-1 border border-[#D9E9CF] rounded-lg mr-4 flex-shrink-0">
+                          <img src={`http://localhost:4000/${item.image.replace(/\\/g, "/")}`} alt={item.name} className="w-16 h-16 rounded-md object-cover" />
+                        </div>
+                        <div>
+                          <h2 className="text-xl font-bold text-[#4F6D46]">{item.name}</h2>
+                          <p className="text-[#4F6D46] opacity-60 italic text-sm">रु {item.price}/unit</p>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                      <p className="text-lg text-gray-300">
-                        Qty: {item.quantity}
-                      </p>
-                      <p className="text-lg text-teal-400">
-                        NPR. {(item.price * item.quantity).toFixed(2)}
-                      </p>
-                      <button
-                        onClick={() => handleRemoveOne(item._id)}
-                        className="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-400 transition"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                      <div className="col-span-2 text-center text-xl font-semibold text-[#4F6D46]">{item.quantity}</div>
+                      <div className="col-span-2 text-center text-xl font-bold text-[#4F6D46]">रु {(item.price * item.quantity).toLocaleString()}</div>
+                      <div className="col-span-2 text-right pr-4">
+                        <button onClick={() => handleRemoveOne(item._id)} className="text-red-600 hover:text-red-800 transition-all p-2 rounded-full hover:bg-red-50 inline-block">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
 
-              <div className="mt-8 flex justify-between items-center bg-gray-800 bg-opacity-90 p-6 rounded-lg shadow-lg max-w-4xl mx-auto">
-                <h2 className="text-xl font-semibold text-white">Total</h2>
-                <p className="text-xl text-teal-400">
-                  NPR. {totalPrice.toFixed(2)}
-                </p>
+                <div className="bg-[#96A78D] bg-opacity-30 px-10 py-8 flex justify-between items-center border-t border-[#D9E9CF]">
+                  <h2 className="text-3xl font-bold text-[#4F6D46] italic">Order Total</h2>
+                  <p className="text-4xl font-black text-[#4F6D46]">रु {totalPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                </div>
               </div>
 
-              <div className="flex justify-center gap-4 mt-8">
-                <button
-                  onClick={handleOrder}
-                  className="px-6 py-2 bg-teal-500 text-black font-semibold rounded-md hover:bg-teal-400 transition"
-                >
-                  Pay with Esewa
-                </button>
-                <button
-                  onClick={handleClearCart}
-                  className="px-6 py-2 bg-red-500 text-white font-semibold rounded-md hover:bg-red-400 transition"
-                >
-                  Clear Cart
-                </button>
+              <div className="flex justify-center gap-8 mt-12">
+                <button onClick={handleOrder} className="px-12 py-4 bg-[#96A78D] hover:bg-[#4F6D46] text-white font-bold rounded-lg shadow-lg border border-[#D9E9CF] transition-all duration-300 transform active:scale-95">Pay with Esewa</button>
+                <button onClick={handleClearCart} className="px-12 py-4 bg-transparent text-[#4F6D46] font-bold rounded-lg border border-[#D9E9CF] hover:bg-[#96A78D] hover:text-white transition-all duration-300">Clear Cart</button>
               </div>
-            </>
+            </div>
           ) : (
-            <div className="text-center text-white mt-20">Your cart is empty.</div>
+            <div className="text-center mt-20">
+              <p className="text-3xl italic text-[#4F6D46] opacity-70">Your cart is empty.</p>
+              <button onClick={() => navigate('/home')} className="mt-8 px-10 py-3 bg-[#4F6D46] text-white font-bold rounded-lg shadow-md hover:opacity-90 transition-all">Return to Shop</button>
+            </div>
           )}
         </div>
       </main>
-
       <Footer />
     </div>
   );
 }
-
 export default Cart;
