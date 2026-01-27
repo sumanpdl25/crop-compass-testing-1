@@ -1,28 +1,61 @@
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { XCircle } from "lucide-react";
 
 function Failure() {
   return (
-    <div className="flex flex-col min-h-screen">
-      <main
-        className="flex-grow flex items-center justify-center bg-cover bg-center relative"
-        style={{ backgroundImage: "url('/buyersignup.png')" }} // ✅ using /public
+    <div className="w-full h-screen bg-[#DDE5D7] flex items-center justify-center p-6 font-sans">
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="w-full max-w-[1000px] h-[70vh] bg-[#F5F7F2] rounded-3xl shadow-2xl overflow-hidden flex border border-white/40"
       >
-        <div className="absolute inset-0 bg-black bg-opacity-60"></div>
-
-        <div className="relative z-10 text-center px-8 py-10 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl shadow-2xl max-w-md w-full">
-          <h1 className="text-4xl font-bold mb-4 text-red-500">
-            Payment Failed
-          </h1>
-          <p className="text-white text-lg mb-6">
-            Unfortunately, your payment could not be processed. Please try again.
-          </p>
-          <Link to="/">
-            <button className="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-2 rounded-full transition duration-200">
-              Back to Home
-            </button>
-          </Link>
+        {/* Left Section - Image */}
+        <div className="w-1/2 h-full hidden md:block p-8">
+          <div className="w-full h-full border border-[#8FA189]/20 rounded-2xl overflow-hidden">
+            <img 
+              src="/receipt.jpg" 
+              alt="Payment Failed" 
+              className="w-full h-full object-cover grayscale-[50%]" 
+            />
+          </div>
         </div>
-      </main>
+
+        {/* Right Section - Content */}
+<div className="w-full md:w-1/2 flex flex-col items-center justify-center p-12 text-center bg-[#F5F7F2]">
+  
+  <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center text-red-400 mb-6 border border-red-100 shadow-sm">
+    <XCircle size={48} strokeWidth={1.5} />
+  </div>
+
+  <h1 
+    className="text-5xl font-semibold text-[#3E4A3D] mb-4" 
+    style={{ fontFamily: "'Cormorant Garamond', serif" }}
+  >
+    Payment <span className="italic text-red-400">Failed.</span>
+  </h1>
+
+  {/* FIXED TWO LINE MESSAGE */}
+  <p className="text-[#8FA189] text-[10px] uppercase font-black tracking-[0.3em] mb-10 max-w-[450px] leading-relaxed">
+    Your transaction could not be processed.<br />
+    Please verify your details and try again.
+  </p>
+
+  <div className="space-y-4 w-full max-w-xs">
+    <Link to="/payment" className="block w-full">
+      <button className="w-full bg-[#3E4A3D] text-[#F5F7F2] py-4 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-xl hover:bg-[#8FA189] transition-all">
+        Return to Payment
+      </button>
+    </Link>
+    
+    <Link to="/" className="block w-full">
+      <button className="w-full border-2 border-[#8FA189]/30 text-[#8FA189] py-4 rounded-xl font-bold uppercase text-[10px] tracking-widest hover:bg-[#8FA189] hover:text-white transition-all">
+        Back to Home
+      </button>
+    </Link>
+  </div>
+</div>
+      </motion.div>
     </div>
   );
 }

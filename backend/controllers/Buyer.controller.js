@@ -1,9 +1,10 @@
 import jwt from "jsonwebtoken";
 
 import bcryptjs from "bcryptjs";
-import {Product} from "../models/product.model.js";
+import { Product } from "../models/product.model.js";
 import Buyer from "../models/buyer.model.js";
 import Order from "../models/orders.model.js";
+import { sendMail } from "../utils/mailer.js";
 
 
 
@@ -100,6 +101,111 @@ export const handlesignup = async (req, res) => {
   }
 
 
+  const buildItemLines = (items) =>
+    items
+      .map((item) => {
+        const name = item.product?.name || "Unknown product";
+        const qty = item.quantity || 0;
+        const price = item.price || 0;
+        return `- ${name} x${qty} @ ${price}`;
+      })
+      .join("\n");
+
+  const sendOrderEmails = async (orderId) => {
+    try {
+      const populatedOrder = await Order.findById(orderId)
+        .populate("buyer", "username email phone deliverylocation")
+        .populate("items.product", "name price")
+        .populate("items.seller", "username email phone");
+
+      if (!populatedOrder) {
+        return;
+      }
+
+      const buyer = populatedOrder.buyer;
+      const orderDate = new Date(populatedOrder.orderedAt).toLocaleString();
+      const buyerItemsText = buildItemLines(populatedOrder.items);
+
+      if (buyer?.email) {
+        const buyerText = [
+          `Hello ${buyer.username || "Buyer"},`,
+          "",
+          `Your order ${populatedOrder._id} has been placed successfully.`,
+          `Order date: ${orderDate}`,
+          "",
+          "Items:",
+          buyerItemsText,
+          "",
+          `Total amount: ${populatedOrder.totalAmount}`,
+          `Payment method: ${populatedOrder.paymentMethod}`,
+          "",
+          "Thank you for shopping with us.",
+        ].join("\n");
+
+        await sendMail({
+          to: buyer.email,
+          subject: "Order confirmation",
+          text: buyerText,
+        });
+      }
+
+      const sellerItemsMap = populatedOrder.items.reduce((acc, item) => {
+        const sellerId = item.seller?._id?.toString();
+        if (!sellerId) {
+          return acc;
+        }
+        if (!acc[sellerId]) {
+          acc[sellerId] = { seller: item.seller, items: [] };
+        }
+        acc[sellerId].items.push(item);
+        return acc;
+      }, {});
+
+      const sellerEmails = Object.values(sellerItemsMap).map(
+        async ({ seller, items }) => {
+          if (!seller?.email) {
+            return;
+          }
+
+          const sellerItemsText = buildItemLines(items);
+          const sellerTotal = items.reduce(
+            (sum, item) => sum + (item.price || 0) * (item.quantity || 0),
+            0
+          );
+
+          const sellerText = [
+            `Hello ${seller.username || "Seller"},`,
+            "",
+            `You have received a new order ${populatedOrder._id}.`,
+            `Order date: ${orderDate}`,
+            "",
+            "Items:",
+            sellerItemsText,
+            "",
+            `Subtotal: ${sellerTotal}`,
+            `Payment method: ${populatedOrder.paymentMethod}`,
+            "",
+            "Buyer details:",
+            `Name: ${buyer?.username || "N/A"}`,
+            `Email: ${buyer?.email || "N/A"}`,
+            `Phone: ${buyer?.phone || "N/A"}`,
+            `Delivery location: ${buyer?.deliverylocation || "N/A"}`,
+          ].join("\n");
+
+          await sendMail({
+            to: seller.email,
+            subject: "New order received",
+            text: sellerText,
+          });
+        }
+      );
+
+      await Promise.all(sellerEmails);
+    } catch (error) {
+      console.error("Order email sending failed:", error);
+    }
+  };
+
   export const orderhandeler = async (req, res) => {
     try {
       const buyer = req.user._id;
@@ -145,6 +251,8 @@ export const handlesignup = async (req, res) => {
         message: "Order placed successfully",
         order,
       });
+
+      await sendOrderEmails(order._id);
   
     } catch (error) {
       console.error("Order creation failed:", error);

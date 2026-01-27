@@ -64,7 +64,7 @@ function Cart() {
       };
       const res = await axios.post("/api/v1/buyer/order", orderData);
       if (res.status === 201) {
-        alert("Order placed successfully!");
+        
         handleClearCart();
         navigate("/payment", { state: { totalAmount: totalPrice } });
       }

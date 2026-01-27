@@ -14,6 +14,10 @@ import Features from "../pages/Features";
 import Help from "../pages/Help";
 import Contact from "../pages/Contact";
 
+// ML Pages (Import the new files you are creating)
+import CropRecommendation from "../pages/CropRecommendation";
+import FertilizerRecommendation from "../pages/FertilizerRecommendation";
+
 import SellerDashboard from "../pages/Sellerdashboard";
 import Orders from "../pages/Orders";
 import MyOrders from "../pages/MyOrders";
@@ -41,20 +45,24 @@ function Approutes() {
       <Route path="/profile" element={<Profile />} />
       <Route path="/cart" element={<Cart />} />
       <Route path="/about" element={<About />} />
-        <Route path="/features" element={<Features />} />
+      <Route path="/features" element={<Features />} />
       <Route path="/help" element={<Help />} />
       <Route path="/contact" element={<Contact />} />
 
-      {/* Seller Routes */}
+      
+      <Route path="/crop-recommendation" element={<CropRecommendation />} />
+      <Route path="/fertilizer-recommendation" element={<FertilizerRecommendation />} />
+
+      
       <Route path="/dashboard" element={<SellerDashboard />} />
       <Route path="/orders" element={<Orders />} />
-       <Route path="/myorders" element={<MyOrders />} />
+      <Route path="/myorders" element={<MyOrders />} />
       <Route path="/additem" element={<Addproduct />} />
       <Route path="/edit-item/:id" element={<Selleredititems />} />
 
       <Route path="/productdetails/:id" element={<ProductDetails />} />
 
-      {/* Payment */}
+      
       <Route path="/payment" element={<Payment />} />
       <Route path="/success" element={<Success />} />
       <Route path="/failure" element={<Failure />} />

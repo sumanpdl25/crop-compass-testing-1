@@ -1,0 +1,11 @@
+# ML models
+*.pkl
+*.joblib
+models/
+
+# Python
+venv/
+__pycache__/
+
+# Node
+node_modules/
